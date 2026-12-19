@@ -78,3 +78,17 @@ backups/
 # IDE specific
 *.code-workspace.tmp-build/
 **/chrome-e2e/
+
+# Temporary build artifacts and test data
+.tmp-build/
+.tmp-display_test/
+.tmp-verify/
+*.tmp-build/
+
+# Browser profiles and cookies
+cookies.txt
+*.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!*.config.json
