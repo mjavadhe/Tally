@@ -1,0 +1,98 @@
+# HiShot Tally — Caddy Development Configuration
+# HTTP only, no TLS (localhost)
+
+{
+	admin 0.0.0.0:2019
+	log {
+		output stdout
+		format json
+	}
+}
+
+# API Backend
+http://localhost:80 {
+	# API routes
+	handle_path /api/* {
+		reverse_proxy backend:8000 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# WebSocket routes
+	handle_path /api/v1/* {
+		@websocket {
+			header Connection *Upgrade*
+			header Upgrade websocket
+		}
+		reverse_proxy @websocket backend:8000 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Voter App (React dev server)
+	handle_path /voter* {
+		reverse_proxy frontend:5173 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Admin App (React dev server)
+	handle_path /admin* {
+		reverse_proxy frontend:5174 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Display App (React dev server)
+	handle_path /display* {
+		reverse_proxy frontend:5175 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Component Gallery (Storybook)
+	handle_path /gallery* {
+		reverse_proxy frontend:6006 {
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	# Health check
+	handle /health {
+		respond "OK" 200
+	}
+
+	# Default: redirect to voter app
+	handle {
+		redir /voter 302
+	}
+}
+
+# Direct frontend dev server access (for HMR)
+http://localhost:5173 {
+	reverse_proxy frontend:5173
+}
+
+http://localhost:5174 {
+	reverse_proxy frontend:5174
+}
+
+http://localhost:5175 {
+	reverse_proxy frontend:5175
+}
+
+http://localhost:6006 {
+	reverse_proxy frontend:6006
+}

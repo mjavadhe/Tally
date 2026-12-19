@@ -1,0 +1,122 @@
+# HiShot Tally — Production stack (self-contained; do not combine with docker-compose.yml)
+#
+# Usage (from the repository root):
+#   cp infra/docker/.env.prod.example infra/docker/.env.prod
+#   # edit infra/docker/.env.prod (domain, secrets, DB password, SMS credentials)
+#   docker compose --env-file infra/docker/.env.prod \
+#     -f infra/docker/docker-compose.prod.yml up -d --build
+#
+# Exposed to the internet: only Caddy (80/443). PostgreSQL, Redis and the API
+# stay on the private Docker network. The frontend image contains the built
+# voter/admin/display apps and the production Caddyfile; the API is served
+# same-origin under /api/v1.
+name: hishot
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --locale=C"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - hishot-network
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # No published port; Redis is reachable only from the private network.
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --save 900 1 --appendonly yes
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - hishot-network
+
+  backend:
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+      target: production
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    environment:
+      # These override anything in .env.prod so the container topology and
+      # secure-cookie policy cannot be misconfigured by accident.
+      APP_ENV: production
+      APP_DEBUG: "false"
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: https://${CADDY_DOMAIN}
+      SESSION_COOKIE_SECURE: "true"
+      SESSION_COOKIE_DOMAIN: ${CADDY_DOMAIN}
+      SESSION_COOKIE_SAMESITE: lax
+      MOCK_SMS_PRINT_TO_LOGS: "false"
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes: []
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head &&
+             gunicorn app.main:app -w 4 -k uvicorn.workers.UvicornWorker
+             --bind 0.0.0.0:8000 --timeout 60 --keep-alive 5
+             --forwarded-allow-ips='*'"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - hishot-network
+
+  caddy:
+    build:
+      context: ../..
+      dockerfile: frontend/Dockerfile.prod
+      args:
+        VITE_API_BASE_URL: /api/v1
+        VITE_WS_BASE_URL: /api/v1
+    restart: unless-stopped
+    environment:
+      CADDY_EMAIL: ${CADDY_EMAIL}
+      CADDY_DOMAIN: ${CADDY_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - hishot-network
+
+volumes:
+  postgres-data:
+  redis-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  hishot-network:
+    driver: bridge

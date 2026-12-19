@@ -1,0 +1,43 @@
+# HiShot Tally Frontend — Production image
+# Builds the voter, admin and display SPAs and serves them from Caddy.
+# The API is reverse-proxied to the backend by the same Caddy instance
+# (same-origin), so the apps call the relative `/api/v1` by default.
+
+# =============================================================================
+# Stage 1 — build the three Vite apps
+# =============================================================================
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+ENV NODE_ENV=production
+
+# Install dependencies from the lockfile first for better layer caching.
+# NODE_ENV=production makes npm omit devDependencies, but Vite/TypeScript are
+# devDependencies needed for the build, so request them explicitly.
+COPY frontend/package.json frontend/package-lock.json ./frontend/
+RUN cd frontend && npm ci --include=dev --ignore-scripts
+
+# The apps import design tokens from ../design (shared/src/index.css and the
+# Vite alias), so keep the same layout as the repo: /app/frontend + /app/design.
+COPY frontend/ ./frontend/
+COPY design/ ./design/
+
+# Same-origin API by default; override with --build-arg if needed.
+ARG VITE_API_BASE_URL=/api/v1
+ARG VITE_WS_BASE_URL=/api/v1
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL} \
+    VITE_WS_BASE_URL=${VITE_WS_BASE_URL}
+
+RUN cd frontend && npm run build:voter && npm run build:admin && npm run build:display
+
+# =============================================================================
+# Stage 2 — Caddy serves the static apps and proxies /api to the backend
+# =============================================================================
+FROM caddy:2-alpine
+
+COPY --from=builder /app/frontend/dist/voter /usr/share/caddy/voter
+COPY --from=builder /app/frontend/dist/admin /usr/share/caddy/admin
+COPY --from=builder /app/frontend/dist/display /usr/share/caddy/display
+COPY infra/caddy/Caddyfile.prod /etc/caddy/Caddyfile
+
+EXPOSE 80 443

@@ -1,0 +1,11 @@
+﻿import { openPage, sleep } from './cdp_lib.mjs';
+const id = '8be3044c-8ccc-48f2-92fc-38ed2b42caae';
+const page = await openPage(`http://localhost/admin/voters?electionId=${id}`);
+await sleep(1200);
+console.log('click:', await page.clickText('button', 'افزودن رأی‌دهنده', 0));
+await sleep(700);
+const body = await page.text('body');
+console.log('modal tail:', body.slice(-500).replace(/\n+/g, ' | '));
+const ctrls = await page.eval(`[...document.querySelectorAll('input,textarea,button,select')].map(e => ({tag:e.tagName,type:e.type,id:e.id,placeholder:e.placeholder,text:(e.innerText||'').trim().slice(0,25)})).slice(-14)`);
+console.log(JSON.stringify(ctrls, null, 1));
+await page.close();

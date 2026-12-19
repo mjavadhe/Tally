@@ -1,0 +1,21 @@
+﻿import { openPage, sleep } from './cdp_lib.mjs';
+const id = '8be3044c-8ccc-48f2-92fc-38ed2b42caae';
+const page = await openPage('http://localhost/admin/elections');
+await sleep(1200);
+const r = await page.eval(`(() => {
+  const norm = s => (s||'').replace(/\\s+/g,' ').trim();
+  const card = document.querySelector('[data-testid="election-card-${id}"]');
+  if (!card) return 'NO_CARD';
+  const b = [...card.querySelectorAll('button')].find(x => norm(x.innerText) === 'توکن نمایش');
+  if (!b) return 'NO_BTN';
+  b.click(); return 'CLICKED';
+})()`);
+console.log('open dialog:', r);
+await sleep(1200);
+const dlg = await page.eval(`document.querySelector('[role="dialog"]')?.innerText`);
+console.log('DIALOG:', (dlg||'').slice(0, 1200).replace(/\n+/g, ' | '));
+const buttons = await page.eval(`[...document.querySelectorAll('[role="dialog"] button')].map(b => ({text:(b.innerText||'').trim(),aria:b.getAttribute('aria-label')}))`);
+console.log(JSON.stringify(buttons, null, 1));
+const ctrls = await page.eval(`[...document.querySelectorAll('[role="dialog"] input, [role="dialog"] textarea')].map(e => ({tag:e.tagName,type:e.type,id:e.id,placeholder:e.placeholder,readonly:e.readOnly,value:e.value?.slice(0,60)}))`);
+console.log(JSON.stringify(ctrls, null, 1));
+await page.close();

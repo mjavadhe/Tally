@@ -1,0 +1,56 @@
+# HiShot Tally — Caddy Development Configuration (HTTP only)
+
+{
+    admin off
+    debug
+}
+
+# Main entry point - routes to appropriate service based on path
+http://localhost {
+    # Voter App (Vite base: /voter/)
+    handle /voter/* {
+        reverse_proxy frontend-voter:5173
+    }
+    handle /voter {
+        reverse_proxy frontend-voter:5173
+    }
+
+    # Admin App (Vite base: /admin/)
+    handle /admin/* {
+        reverse_proxy frontend-admin:5174
+    }
+    handle /admin {
+        reverse_proxy frontend-admin:5174
+    }
+
+    # Display App (Vite base: /display/)
+    handle /display/* {
+        reverse_proxy frontend-display:5175
+    }
+    handle /display {
+        reverse_proxy frontend-display:5175
+    }
+
+    # Backend API
+    handle /api/* {
+        reverse_proxy backend:8000
+    }
+    handle /api {
+        reverse_proxy backend:8000
+    }
+
+    # Backend health check
+    handle /health {
+        reverse_proxy backend:8000
+    }
+
+    # WebSocket for Backend
+    handle /api/v1/ws* {
+        reverse_proxy backend:8000
+    }
+
+    # Default to voter app
+    handle {
+        reverse_proxy frontend-voter:5173
+    }
+}

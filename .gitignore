@@ -1,0 +1,80 @@
+# Environment
+.env
+.env.local
+.env.*.local
+.env.prod
+infra/docker/.env.prod
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+pip-wheel-metadata/
+
+# Node
+node_modules/
+dist/
+build/
+*.local
+.env.vite
+
+# Docker
+docker-compose.override.yml
+.docker/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Database
+*.sqlite
+*.db
+postgres-data/
+
+# Secrets
+*.pem
+*.key
+*.crt
+secrets/
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
+
+# Test outputs
+test-results/
+playwright-report/
+coverage/
+lighthouse-report/
+
+# Vazirmatn font (downloaded at build)
+frontend/shared/public/fonts/vazirmatn/
+
+# Backup files
+backups/
+*.dump
+*.sql
+
+# IDE specific
+*.code-workspace.tmp-build/
+**/chrome-e2e/

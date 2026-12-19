@@ -1,0 +1,17 @@
+﻿import { openPage, sleep } from './cdp_lib.mjs';
+const page = await openPage('http://localhost/voter/ui-e2e-629504/receipt');
+await sleep(1200);
+console.log('URL:', await page.url());
+const body = await page.text('body');
+console.log('BODY:', body.slice(0, 700).replace(/\n+/g, ' | '));
+const ctrls = await page.eval(`[...document.querySelectorAll('input,button')].map(e => ({tag:e.tagName,type:e.type,id:e.id,placeholder:e.placeholder,text:(e.innerText||'').trim().slice(0,40),aria:e.getAttribute('aria-label')}))`);
+console.log(JSON.stringify(ctrls, null, 1));
+const inputSel = await page.eval(`(() => { const i = [...document.querySelectorAll('input')].find(x => x.type === 'text' || x.type === 'search'); return i ? '#' + CSS.escape(i.id) : null; })()`);
+console.log('input title:', await page.eval(`document.querySelector(${JSON.stringify(inputSel)})?.closest('div')?.parentElement?.innerText?.slice(0,200)`));
+await page.setInput(inputSel, '8ZN-8GJ-AE7');
+console.log('verify click:', await page.clickText('button', 'بررسی'));
+await sleep(1800);
+const body2 = await page.text('body');
+console.log('RESULT BODY:', body2.slice(0, 1400).replace(/\n+/g, ' | '));
+console.log('exceptions:', page.events.filter(e => e.method === 'Runtime.exceptionThrown').length);
+await page.close();

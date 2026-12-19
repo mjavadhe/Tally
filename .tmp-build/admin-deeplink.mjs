@@ -1,0 +1,17 @@
+﻿import { openPage, sleep } from './cdp_lib.mjs';
+const page = await openPage('http://localhost/admin/voters');
+await sleep(1200);
+console.log('after deep link:', await page.url());
+console.log('login visible:', (await page.text('body')).includes('ورود به پنل مدیریت'));
+await page.setInput('#email', 'admin@test.local');
+await page.setInput('#password', 'TestPass123!');
+await page.click('button[type=submit]');
+await sleep(2500);
+console.log('after login:', await page.url());
+const body = await page.text('body');
+console.log('landed on voters:', body.includes('رأی‌دهندگان') || body.includes('رای‌دهندگان') || body.includes('Voters'));
+console.log('BODY HEAD:', body.slice(0, 500).replace(/\n+/g, ' | '));
+const exc = page.events.filter(e => e.method === 'Runtime.exceptionThrown');
+console.log('exceptions:', exc.length);
+for (const e of exc.slice(0, 5)) console.log('EXC:', e.params.exceptionDetails?.exception?.description?.slice(0,300) || e.params.exceptionDetails?.text);
+await page.close();

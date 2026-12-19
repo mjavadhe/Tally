@@ -1,0 +1,71 @@
+# HiShot Tally — Caddy Production Configuration
+# Single public domain: /api -> backend (FastAPI), /voter, /admin, /display -> static SPAs.
+# Automatic HTTPS via Let's Encrypt. Requires CADDY_DOMAIN to point at this server
+# and ports 80 + 443 to be reachable from the internet.
+{
+	admin off
+	email {$CADDY_EMAIL}
+}
+
+https://{$CADDY_DOMAIN} {
+	encode zstd gzip
+
+	# Security headers for every response on this site.
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()"
+		-Server
+	}
+
+	# Vite emits content-hashed files under assets/ — safe to cache forever.
+	@immutable path /voter/assets/* /admin/assets/* /display/assets/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	# Local Vazirmatn font files are not hashed; cache for a week.
+	@fonts path /voter/fonts/* /admin/fonts/* /display/fonts/*
+	header @fonts Cache-Control "public, max-age=604800"
+
+	# Health check and API (paths are passed through unchanged; do NOT use
+	# handle_path here, the backend expects the /api prefix).
+	handle /api/* {
+		reverse_proxy backend:8000
+	}
+
+	handle /health {
+		reverse_proxy backend:8000
+	}
+
+	# Voter SPA (Vite base: /voter/)
+	handle /voter/* {
+		root * /usr/share/caddy
+		try_files {path} /voter/index.html
+		file_server
+	}
+
+	# Admin SPA (Vite base: /admin/)
+	handle /admin/* {
+		root * /usr/share/caddy
+		try_files {path} /admin/index.html
+		file_server
+	}
+
+	# Display SPA (Vite base: /display/)
+	handle /display/* {
+		root * /usr/share/caddy
+		try_files {path} /display/index.html
+		file_server
+	}
+
+	# Canonical trailing slashes for the app roots.
+	redir /voter /voter/ 308
+	redir /admin /admin/ 308
+	redir /display /display/ 308
+
+	# Everything else goes to the voter application.
+	handle {
+		redir /voter/ 302
+	}
+}

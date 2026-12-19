@@ -1,0 +1,202 @@
+[project]
+name = "hishot-tally-backend"
+version = "0.1.0"
+description = "HiShot Tally — Weighted Online Voting Platform Backend"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "Proprietary"}
+authors = [
+    {name = "HiShot Team", email = "team@hishot.example"}
+]
+dependencies = [
+    # Core
+    "fastapi==0.115.0",
+    "uvicorn[standard]==0.30.6",
+    "gunicorn==23.0.0",
+    "pydantic==2.9.2",
+    "pydantic-settings==2.5.2",
+    "pydantic-extra-types==2.10.0",
+    "python-multipart==0.0.12",
+
+    # Database
+    "sqlalchemy==2.0.34",
+    "alembic==1.13.1",
+    "asyncpg==0.29.0",
+    "psycopg2-binary==2.9.9",
+
+    # Redis & Caching
+    "redis==5.0.8",
+    "aioredis==2.0.1",
+
+    # Background Tasks
+    "celery==5.4.0",
+    "kombu==5.4.0",
+
+    # Auth & Security
+    "passlib[argon2]==1.7.4",
+    "pyotp==2.9.0",
+    "python-jose[cryptography]==3.3.0",  # For any JWT needs (minimal)
+    "bcrypt==4.2.0",
+    "cryptography==43.0.3",
+
+    # Validation & Serialization
+    "email-validator==2.2.0",
+    "phonenumbers==8.13.43",
+    "python-slugify==8.0.4",
+
+    # Date/Time
+    "pendulum==3.0.0",
+    "jdatetime==5.2.0",
+
+    # File Processing
+    "openpyxl==3.1.5",
+    "python-magic==0.4.27",
+    "pillow==10.4.0",
+
+    # Configuration
+    "python-dotenv==1.0.1",
+
+    # Logging & Monitoring
+    "structlog==24.1.0",
+    "prometheus-client==0.19.0",
+
+    # Utilities
+    "httpx==0.27.2",
+    "tenacity==8.5.0",
+    "orjson==3.10.8",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.3",
+    "pytest-asyncio==0.23.7",
+    "pytest-cov==5.0.0",
+    "pytest-mock==3.14.0",
+    "httpx==0.27.2",
+    "faker==25.7.0",
+    "hypothesis==6.101.0",
+    "ruff==0.6.9",
+    "mypy==1.11.2",
+    "types-python-jose==3.3.4.8",
+    "bandit==1.7.8",
+    "pip-audit==2.7.0",
+    "pre-commit==3.8.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "C4",  # flake8-comprehensions
+    "SIM", # flake8-simplify
+    "T20", # flake8-print
+    "ARG", # flake8-unused-arguments
+    "ERA", # eradicate
+    "PL",  # pylint
+    "TRY", # tryceratops
+]
+ignore = [
+    "S101", # assert used (allowed in tests)
+    "TRY003", # avoid specifying long messages
+]
+[tool.ruff.per-file-ignores]
+"tests/*" = ["S101", "TRY003"]
+"scripts/*" = ["S101"]
+fixable = ["I", "F", "E", "W", "N", "UP", "SIM", "C4", "ARG", "ERA", "PL"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "lf"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+no_implicit_optional = true
+show_error_codes = true
+pretty = true
+namespace_packages = true
+explicit_package_bases = true
+enable_error_code = "ignore-without-action"
+
+[[tool.mypy.overrides]]
+module = [
+    "sqlalchemy.*",
+    "pydantic.*",
+    "fastapi.*",
+    "redis.*",
+    "celery.*",
+    "passlib.*",
+    "pyotp.*",
+    "jose.*",
+    "jdatetime.*",
+    "pendulum.*",
+    "openpyxl.*",
+    "magic.*",
+    "PIL.*",
+    "structlog.*",
+    "prometheus_client.*",
+    "httpx.*",
+    "tenacity.*",
+    "orjson.*",
+]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --strict-markers --strict-config --tb=short"
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+    "slow: Slow tests",
+    "security: Security tests",
+]
+
+[tool.coverage.run]
+source = ["app"]
+omit = [
+    "*/tests/*",
+    "*/migrations/*",
+    "*/scripts/*",
+    "*/alembic/*",
+]
+branch = true
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+]
+
+[tool.bandit]
+targets = ["app"]
+exclude_dirs = ["tests", "scripts", "alembic"]
+skips = ["B101", "B601"]  # assert, shell injection (not used)
+
+[tool.pip-audit]
+descend = true
+dry-run = false
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"

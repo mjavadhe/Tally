@@ -1,0 +1,241 @@
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL Database
+  # ---------------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: hishot-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hishot_tally}
+      POSTGRES_USER: ${POSTGRES_USER:-hishot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme123}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --locale=C"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./init-db:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hishot} -d ${POSTGRES_DB:-hishot_tally}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - hishot-network
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Redis (Cache, Sessions, Pub/Sub, Queues)
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: hishot-redis
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --save ""
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - hishot-network
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Backend API (FastAPI)
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+      target: development
+    container_name: hishot-backend
+    environment:
+      - APP_ENV=development
+      - APP_DEBUG=true
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-hishot}:${POSTGRES_PASSWORD:-changeme123}@db:5432/${POSTGRES_DB:-hishot_tally}
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=${SECRET_KEY}
+      - CSRF_SECRET_KEY=${CSRF_SECRET_KEY}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changeme123}
+      - POSTGRES_USER=${POSTGRES_USER:-hishot}
+      - POSTGRES_DB=${POSTGRES_DB:-hishot_tally}
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - SMS_PROVIDER=mock
+      - MOCK_SMS_PRINT_TO_LOGS=true
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost,http://127.0.0.1}
+      - LOG_LEVEL=DEBUG
+    volumes:
+      - ../../backend:/app:cached
+      - ../../scripts:/app/scripts:cached
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - hishot-network
+    restart: unless-stopped
+    command: >
+      sh -c "sleep 5 &&
+             alembic upgrade head &&
+             python scripts/seed_dev_data.py &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-dir /app"
+
+  # ---------------------------------------------------------------------------
+  # Frontend - Voter App (Vite Dev Server)
+  # ---------------------------------------------------------------------------
+  frontend-voter:
+    build:
+      context: ../..
+      dockerfile: frontend/Dockerfile
+      target: development
+    container_name: hishot-frontend-voter
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api/v1
+      - VITE_WS_BASE_URL=ws://localhost:8000/api/v1
+    volumes:
+      - ../../frontend:/app/frontend:cached
+      - ../../design:/app/design:cached
+    ports:
+      - "5173:5173"   # Voter app
+    depends_on:
+      - backend
+    networks:
+      - hishot-network
+    restart: unless-stopped
+    command: >
+      sh -c "cd /app/frontend &&
+             npm install &&
+             npm run dev:voter -- --host 0.0.0.0"
+
+  # ---------------------------------------------------------------------------
+  # Frontend - Admin App (Vite Dev Server)
+  # ---------------------------------------------------------------------------
+  frontend-admin:
+    build:
+      context: ../..
+      dockerfile: frontend/Dockerfile
+      target: development
+    container_name: hishot-frontend-admin
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api/v1
+      - VITE_WS_BASE_URL=ws://localhost:8000/api/v1
+    volumes:
+      - ../../frontend:/app/frontend:cached
+      - ../../design:/app/design:cached
+    ports:
+      - "5174:5174"   # Admin app
+    depends_on:
+      - backend
+    networks:
+      - hishot-network
+    restart: unless-stopped
+    command: >
+      sh -c "cd /app/frontend &&
+             npm install &&
+             npm run dev:admin -- --host 0.0.0.0"
+
+  # ---------------------------------------------------------------------------
+  # Frontend - Display App (Vite Dev Server)
+  # ---------------------------------------------------------------------------
+  frontend-display:
+    build:
+      context: ../..
+      dockerfile: frontend/Dockerfile
+      target: development
+    container_name: hishot-frontend-display
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api/v1
+      - VITE_WS_BASE_URL=ws://localhost:8000/api/v1
+    volumes:
+      - ../../frontend:/app/frontend:cached
+      - ../../design:/app/design:cached
+    ports:
+      - "5175:5175"   # Display app
+    depends_on:
+      - backend
+    networks:
+      - hishot-network
+    restart: unless-stopped
+    command: >
+      sh -c "cd /app/frontend &&
+             npm install &&
+             npm run dev:display -- --host 0.0.0.0"
+
+  # ---------------------------------------------------------------------------
+  # Background Worker (Celery)
+  # ---------------------------------------------------------------------------
+  worker:
+    build:
+      context: ../..
+      dockerfile: backend/Dockerfile
+      target: development
+    container_name: hishot-worker
+    environment:
+      - APP_ENV=development
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-hishot}:${POSTGRES_PASSWORD:-changeme123}@db:5432/${POSTGRES_DB:-hishot_tally}
+      - REDIS_URL=redis://redis:6379/0
+      - SECRET_KEY=${SECRET_KEY}
+      - CSRF_SECRET_KEY=${CSRF_SECRET_KEY}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changeme123}
+      - POSTGRES_USER=${POSTGRES_USER:-hishot}
+      - POSTGRES_DB=${POSTGRES_DB:-hishot_tally}
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - SMS_PROVIDER=mock
+      - MOCK_SMS_PRINT_TO_LOGS=true
+      - LOG_LEVEL=INFO
+    volumes:
+      - ../../backend:/app:cached
+      - ../../scripts:/app/scripts:cached
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - hishot-network
+    restart: unless-stopped
+    command: >
+      sh -c "sleep 5 &&
+             celery -A app.tasks.celery_app worker --loglevel=INFO --concurrency=4"
+
+  # ---------------------------------------------------------------------------
+  # Caddy Reverse Proxy (Development - HTTP only)
+  # ---------------------------------------------------------------------------
+  caddy:
+    image: caddy:2-alpine
+    container_name: hishot-caddy
+    volumes:
+      - ./caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    ports:
+      - "80:80"
+      - "443:443"
+      - "2019:2019"
+    depends_on:
+      - backend
+      - frontend-voter
+      - frontend-admin
+      - frontend-display
+    networks:
+      - hishot-network
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  caddy-data:
+  caddy-config:
+
+networks:
+  hishot-network:
+    driver: bridge

@@ -1,0 +1,444 @@
+/* HiShot Tally — Design Tokens
+ * Persian/RTL-first design system with Vazirmatn font
+ * All tokens use CSS custom properties for theming
+ */
+
+/* ============================================================================
+   FONT FACES — Vazirmatn (Self-hosted)
+   ============================================================================ */
+
+@font-face {
+  font-family: 'Vazirmatn';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/Vazirmatn-VariableFont_wght.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF, U+0020-007F;
+}
+
+/* ============================================================================
+   COLOR TOKENS — Semantic Color System
+   ============================================================================ */
+
+:root {
+  /* ---- Brand Colors ---- */
+  --color-primary: #1e3a5f;
+  --color-primary-hover: #152d4a;
+  --color-primary-light: #e8f0f8;
+  --color-primary-foreground: #ffffff;
+
+  --color-secondary: #0f1115;
+  --color-secondary-hover: #000000;
+  --color-secondary-light: #f0f0f0;
+  --color-secondary-foreground: #ffffff;
+
+  --color-accent: #c59b3c;
+  --color-accent-hover: #a8842f;
+  --color-accent-light: #faf3e0;
+  --color-accent-foreground: #1e3a5f;
+
+  /* ---- Semantic Colors ---- */
+  --color-success: #1a7f37;
+  --color-success-hover: #14632b;
+  --color-success-light: #e8f5ed;
+  --color-success-foreground: #ffffff;
+
+  --color-warning: #b8860b;
+  --color-warning-hover: #926b09;
+  --color-warning-light: #fef3c7;
+  --color-warning-foreground: #1e3a5f;
+
+  --color-error: #c0392b;
+  --color-error-hover: #962d22;
+  --color-error-light: #fdeaea;
+  --color-error-foreground: #ffffff;
+
+  --color-info: #2563eb;
+  --color-info-hover: #1d4ed8;
+  --color-info-light: #dbeafe;
+  --color-info-foreground: #ffffff;
+
+  /* ---- Neutral Colors ---- */
+  --color-bg: #fafafa;
+  --color-bg-elevated: #ffffff;
+  --color-bg-subtle: #f5f5f5;
+  --color-bg-hover: #eeeeee;
+
+  --color-text: #1a1a1a;
+  --color-text-secondary: #525252;
+  --color-text-muted: #a3a3a3;
+  --color-text-inverse: #ffffff;
+
+  --color-border: #e5e5e5;
+  --color-border-strong: #d4d4d4;
+  --color-border-focus: var(--color-primary);
+
+  /* ---- Input/Control Colors ---- */
+  --color-input-bg: #ffffff;
+  --color-input-border: var(--color-border);
+  --color-input-border-hover: var(--color-border-strong);
+  --color-input-placeholder: var(--color-text-muted);
+  --color-input-disabled-bg: #f5f5f5;
+  --color-input-disabled-text: #a3a3a3;
+
+  /* ---- Focus Ring ---- */
+  --focus-ring-width: 2px;
+  --focus-ring-color: var(--color-primary);
+  --focus-ring-offset: 2px;
+  --focus-ring-offset-color: var(--color-bg);
+
+  /* ---- Overlay/Modal ---- */
+  --color-overlay: rgba(0, 0, 0, 0.5);
+  --color-backdrop: rgba(0, 0, 0, 0.3);
+}
+
+/* Dark mode (optional - for future use) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f1115;
+    --color-bg-elevated: #1a1d21;
+    --color-bg-subtle: #1e2126;
+    --color-bg-hover: #2a2d33;
+
+    --color-text: #fafafa;
+    --color-text-secondary: #d4d4d4;
+    --color-text-muted: #737373;
+
+    --color-border: #2a2d33;
+    --color-border-strong: #3d3f45;
+
+    --color-input-bg: #1a1d21;
+    --color-input-border: #2a2d33;
+    --color-input-placeholder: #737373;
+
+    --color-primary-light: #1e3a5f;
+    --color-secondary-light: #2a2d33;
+    --color-accent-light: #3d351a;
+    --color-success-light: #14532d;
+    --color-warning-light: #713f12;
+    --color-error-light: #7f1d1d;
+    --color-info-light: #1e3a5f;
+
+    --focus-ring-offset-color: var(--color-bg);
+    --color-overlay: rgba(0, 0, 0, 0.7);
+    --color-backdrop: rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* ============================================================================
+   TYPOGRAPHY TOKENS
+   ============================================================================ */
+
+:root {
+  /* Font Families */
+  --font-family: 'Vazirmatn', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-family-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --font-family-numbers: 'Vazirmatn', 'Tabular Numbers', monospace;
+
+  /* Font Sizes (rem) */
+  --font-size-xs: 0.75rem;    /* 12px */
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-lg: 1.125rem;   /* 18px */
+  --font-size-xl: 1.25rem;    /* 20px */
+  --font-size-2xl: 1.5rem;    /* 24px */
+  --font-size-3xl: 1.875rem;  /* 30px */
+  --font-size-4xl: 2.25rem;   /* 36px */
+  --font-size-5xl: 3rem;      /* 48px */
+
+  /* Font Weights */
+  --font-weight-thin: 100;
+  --font-weight-extralight: 200;
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+
+  /* Line Heights */
+  --line-height-tight: 1.25;
+  --line-height-snug: 1.375;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.625;
+  --line-height-loose: 2;
+
+  /* Letter Spacing */
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.02em;
+  --letter-spacing-wider: 0.04em;
+}
+
+/* ============================================================================
+   SPACING TOKENS (4px base unit)
+   ============================================================================ */
+
+:root {
+  --space-0: 0;
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.25rem;  /* 20px */
+  --space-6: 1.5rem;   /* 24px */
+  --space-8: 2rem;     /* 32px */
+  --space-10: 2.5rem;  /* 40px */
+  --space-12: 3rem;    /* 48px */
+  --space-16: 4rem;    /* 64px */
+  --space-20: 5rem;    /* 80px */
+  --space-24: 6rem;    /* 96px */
+}
+
+/* ============================================================================
+   BORDER RADIUS TOKENS
+   ============================================================================ */
+
+:root {
+  --radius-none: 0;
+  --radius-sm: 0.25rem;   /* 4px */
+  --radius-md: 0.375rem;  /* 6px */
+  --radius-lg: 0.5rem;    /* 8px */
+  --radius-xl: 0.75rem;   /* 12px */
+  --radius-2xl: 1rem;     /* 16px */
+  --radius-full: 9999px;
+}
+
+/* ============================================================================
+   SHADOW TOKENS
+   ============================================================================ */
+
+:root {
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --shadow-inner: inset 0 2px 4px 0 rgb(0 0 0 / 0.05);
+}
+
+/* ============================================================================
+   Z-INDEX TOKENS
+   ============================================================================ */
+
+:root {
+  --z-hide: -1;
+  --z-base: 0;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-fixed: 300;
+  --z-modal-backdrop: 400;
+  --z-modal: 500;
+  --z-popover: 600;
+  --z-tooltip: 700;
+  --z-toast: 800;
+  --z-max: 9999;
+}
+
+/* ============================================================================
+   ANIMATION TOKENS
+   ============================================================================ */
+
+:root {
+  --duration-instant: 0ms;
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 350ms;
+  --duration-slower: 500ms;
+
+  --easing-linear: linear;
+  --easing-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --easing-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --easing-decelerated: cubic-bezier(0, 0, 0.2, 1);
+  --easing-accelerated: cubic-bezier(0.4, 0, 1, 1);
+  --easing-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+/* ============================================================================
+   BREAKPOINT TOKENS
+   ============================================================================ */
+
+:root {
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+/* ============================================================================
+   COMPONENT-SPECIFIC TOKENS
+   ============================================================================ */
+
+:root {
+  /* Button */
+  --btn-height-sm: 32px;
+  --btn-height-md: 40px;
+  --btn-height-lg: 48px;
+  --btn-padding-sm: 0 12px;
+  --btn-padding-md: 0 16px;
+  --btn-padding-lg: 0 24px;
+  --btn-gap-sm: 6px;
+  --btn-gap-md: 8px;
+  --btn-gap-lg: 10px;
+
+  /* Input */
+  --input-height-sm: 36px;
+  --input-height-md: 44px;
+  --input-height-lg: 52px;
+  --input-padding-inline: 12px;
+
+  /* Card */
+  --card-padding: var(--space-6);
+  --card-gap: var(--space-4);
+
+  /* Modal/Dialog */
+  --modal-max-width-sm: 360px;
+  --modal-max-width-md: 480px;
+  --modal-max-width-lg: 640px;
+  --modal-max-width-xl: 800px;
+
+  /* Toast */
+  --toast-max-width: 400px;
+  --toast-padding: var(--space-4);
+
+  /* Table */
+  --table-cell-padding: var(--space-3) var(--space-4);
+  --table-header-height: 48px;
+  --table-row-height: 56px;
+}
+
+/* ============================================================================
+   PERSIAN/RTL SPECIFIC
+   ============================================================================ */
+
+:root {
+  /* Persian digits mapping (via font-feature-settings) */
+  --font-feature-persian-nums: "cv07" 1;  /* Use Persian/Arabic-Indic digits */
+
+  /* RTL logical properties fallbacks */
+  --space-inline-start: var(--space-4);
+  --space-inline-end: var(--space-4);
+}
+
+/* Apply Persian digits globally when lang=fa */
+html[lang="fa"] {
+  font-feature-settings: "cv07" 1;
+}
+
+/* Ensure proper RTL layout */
+[dir="rtl"] {
+  /* Logical properties are used in components */
+}
+
+/* ============================================================================
+   UTILITY CLASSES FOR TOKENS
+   ============================================================================ */
+
+/* Colors */
+.bg-primary { background-color: var(--color-primary); }
+.bg-secondary { background-color: var(--color-secondary); }
+.bg-accent { background-color: var(--color-accent); }
+.bg-success { background-color: var(--color-success); }
+.bg-warning { background-color: var(--color-warning); }
+.bg-error { background-color: var(--color-error); }
+.bg-info { background-color: var(--color-info); }
+
+.text-primary { color: var(--color-primary); }
+.text-secondary { color: var(--color-secondary); }
+.text-accent { color: var(--color-accent); }
+.text-success { color: var(--color-success); }
+.text-warning { color: var(--color-warning); }
+.text-error { color: var(--color-error); }
+.text-info { color: var(--color-info); }
+
+.text-muted { color: var(--color-text-muted); }
+.text-inverse { color: var(--color-text-inverse); }
+
+.border-primary { border-color: var(--color-primary); }
+.border-error { border-color: var(--color-error); }
+.border-success { border-color: var(--color-success); }
+
+/* Spacing */
+.p-0 { padding: var(--space-0); }
+.p-1 { padding: var(--space-1); }
+.p-2 { padding: var(--space-2); }
+.p-3 { padding: var(--space-3); }
+.p-4 { padding: var(--space-4); }
+.p-6 { padding: var(--space-6); }
+.p-8 { padding: var(--space-8); }
+
+.px-4 { padding-inline: var(--space-4); }
+.py-2 { padding-block: var(--space-2); }
+.py-3 { padding-block: var(--space-3); }
+.py-4 { padding-block: var(--space-4); }
+
+.m-0 { margin: var(--space-0); }
+.m-auto { margin: auto; }
+.mx-auto { margin-inline: auto; }
+.my-4 { margin-block: var(--space-4); }
+.my-6 { margin-block: var(--space-6); }
+.my-8 { margin-block: var(--space-8); }
+
+.mt-1 { margin-block-start: var(--space-1); }
+.mt-2 { margin-block-start: var(--space-2); }
+.mt-4 { margin-block-start: var(--space-4); }
+.mt-6 { margin-block-start: var(--space-6); }
+.mt-8 { margin-block-start: var(--space-8); }
+
+.mb-1 { margin-block-end: var(--space-1); }
+.mb-2 { margin-block-end: var(--space-2); }
+.mb-4 { margin-block-end: var(--space-4); }
+.mb-6 { margin-block-end: var(--space-6); }
+.mb-8 { margin-block-end: var(--space-8); }
+
+/* Flex/Grid */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-1 { gap: var(--space-1); }
+.gap-2 { gap: var(--space-2); }
+.gap-3 { gap: var(--space-3); }
+.gap-4 { gap: var(--space-4); }
+.gap-6 { gap: var(--space-6); }
+
+/* Typography */
+.font-semibold { font-weight: var(--font-weight-semibold); }
+.font-bold { font-weight: var(--font-weight-bold); }
+.text-sm { font-size: var(--font-size-sm); }
+.text-base { font-size: var(--font-size-base); }
+.text-lg { font-size: var(--font-size-lg); }
+.text-xl { font-size: var(--font-size-xl); }
+.text-2xl { font-size: var(--font-size-2xl); }
+.text-3xl { font-size: var(--font-size-3xl); }
+
+/* Border Radius */
+.rounded-sm { border-radius: var(--radius-sm); }
+.rounded-md { border-radius: var(--radius-md); }
+.rounded-lg { border-radius: var(--radius-lg); }
+.rounded-xl { border-radius: var(--radius-xl); }
+.rounded-full { border-radius: var(--radius-full); }
+
+/* Shadows */
+.shadow-sm { box-shadow: var(--shadow-sm); }
+.shadow-md { box-shadow: var(--shadow-md); }
+.shadow-lg { box-shadow: var(--shadow-lg); }
+
+/* Transitions */
+.transition { transition: all var(--duration-normal) var(--easing-standard); }
+.transition-fast { transition: all var(--duration-fast) var(--easing-standard); }
+.transition-colors { transition: color var(--duration-fast), background-color var(--duration-fast), border-color var(--duration-fast); }
+
+/* Focus */
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-ring-color);
+}
+
+/* RTL Utilities */
+.rtl { direction: rtl; text-align: right; }
+.ltr { direction: ltr; text-align: left; }
